@@ -5,6 +5,7 @@ import numpy as np
 import requests
 import plotly.graph_objects as go
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 import re
 import time
@@ -16,6 +17,7 @@ st.set_page_config(page_title="Kernix Market AI DEFINITIVA", layout="wide")
 
 CAPITALE_DEFAULT = 150.0
 SIGNALS_FILE = Path("storico_segnali.csv")
+ITALY_TZ = ZoneInfo("Europe/Rome")
 
 SYMBOLS = {
     "S&P 500": "^GSPC",
@@ -379,7 +381,7 @@ def analyze_asset(name, symbol, articles, global_s, impact_level, global_note):
         block.append("volatilità eccessiva")
     if h_score < 0 and i_score < 0:
         block.append("timeframe intraday contrari")
-    if impact_level >= 18:
+    if impact_level >= 28:
         block.append("news/macro molto pesanti")
 
     if score >= 82 and not block:
@@ -414,7 +416,7 @@ def analyze_asset(name, symbol, articles, global_s, impact_level, global_note):
         stop_dist = max(stop_dist, last * 0.015)
 
     result = {
-        "Ora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "Ora": datetime.now(ITALY_TZ).strftime("%Y-%m-%d %H:%M:%S"),
         "Mercato": name,
         "Ticker": symbol,
         "Prezzo": round(last, 4),
@@ -470,7 +472,7 @@ if auto_refresh:
 else:
     refresh_count = 0
 
-st.info(f"Ultimo aggiornamento reale: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')} — Refresh automatici eseguiti: {refresh_count}")
+st.info(f"Ultimo aggiornamento reale ITALIA: {datetime.now(ITALY_TZ).strftime('%d/%m/%Y %H:%M:%S')} — Refresh automatici eseguiti: {refresh_count}")
 
 with st.spinner("Analisi completa in corso..."):
     articles = fetch_news()
